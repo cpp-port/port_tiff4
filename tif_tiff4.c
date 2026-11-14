@@ -250,12 +250,26 @@ TIFFjpeg_output_message(j_common_ptr cinfo)
 static int
 TIFFjpeg_create_compress(JPEGState* sp)
 {
+   int debug_values[64];
+   struct int_equality_debug_t debug = { 0, 0, 64, debug_values };
+   int result;
+
    /* initialize JPEG error handling */
    sp->cinfo.c.err = jpeg_std_error(&sp->err);
    sp->err.error_exit = TIFFjpeg_error_exit;
    sp->err.output_message = TIFFjpeg_output_message;
 
-   return CALLVJPEG(sp, jpeg_create_compress(&sp->cinfo.c));
+   if (SETJMP(sp->exit_jmpbuf))
+      return 0;
+
+   result = jpeg_create_compress2(&sp->cinfo.c, &debug);
+   if (result != 0)
+   {
+      TIFFErrorExt(sp->tif->tif_clientdata, "JPEGLib",
+                   "JPEG compressor initialization failed (error %d)", result);
+      return 0;
+   }
+   return 1;
 }
 
 static int

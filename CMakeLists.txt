@@ -95,11 +95,9 @@ endif()
 add_library(${PROJECT_NAME} SHARED ${library_source})
 
 
-if(${USE_SYSTEM_JPEG})
-    set(jpeg_library jpeg)
-else()
-    set(jpeg_library port_jpeg)
-endif()
+# The sources use port_jpeg headers and their prefixed, extended API.
+# USE_SYSTEM_JPEG cannot select a compatible implementation for this target.
+set(jpeg_library port_jpeg)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${jpeg_library})
 
